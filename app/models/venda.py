@@ -8,11 +8,25 @@ class Venda(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=True) # Pode ser nulo para venda no balcão sem cadastro
-    valor_total = Column(Float, nullable=False)
+    associado_id = Column(Integer, ForeignKey("associados.id"), nullable=True) # Chave estrangeira para associados
+    cliente = Column(String(120), nullable=True, default="Cliente Não Informado")
+    comprador = Column(String(120), nullable=True, default="Cliente Não Informado")
+    produto_id = Column(Integer, ForeignKey("produtos.id"), nullable=True)
+    quantidade = Column(Integer, nullable=True, default=1)
+    forma_pagamento = Column(String(30), nullable=True, default="PIX")
+    
+    # --- NOVOS CAMPOS PARA DESCONTO ---
+    desconto_percentual = Column(Float, nullable=True, default=0.0)
+    valor_desconto = Column(Float, nullable=True, default=0.0)
+    # ----------------------------------
+
+    valor_total = Column(Float, nullable=False, default=0.0)
+    preco_total = Column(Float, nullable=True, default=0.0)
     status = Column(String(30), default="Concluída") # ex: "Pendente", "Concluída", "Cancelada"
     data_venda = Column(DateTime(timezone=True), server_default=func.now())
 
-    # Relacionamento com os itens da venda
+    # Relacionamentos
+    associado = relationship("Associado", back_populates="vendas")
     itens = relationship("ItemVenda", back_populates="venda", cascade="all, delete-orphan")
 
 
@@ -22,9 +36,11 @@ class ItemVenda(Base):
     id = Column(Integer, primary_key=True, index=True)
     venda_id = Column(Integer, ForeignKey("vendas.id"), nullable=False)
     produto_id = Column(Integer, ForeignKey("produtos.id"), nullable=False)
+    variacao_id = Column(Integer, ForeignKey("variacoes_produto.id"), nullable=True)
     quantidade = Column(Integer, nullable=False, default=1)
     preco_unitario = Column(Float, nullable=False) # Guarda o preço do produto no momento exato da compra
 
     # Relacionamentos
     venda = relationship("Venda", back_populates="itens")
     produto = relationship("Produto")
+    variacao = relationship("VariacaoProduto")

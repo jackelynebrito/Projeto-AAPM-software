@@ -6,7 +6,8 @@ class Categoria(Base):
     __tablename__ = "categorias"
 
     id = Column(Integer, primary_key=True, index=True)
-    nome = Column(String(100), unique=True, nullable=False)
+    nome = Column(String, nullable=False)
+    codigo = Column(String, nullable=True)  # <-- ADICIONE ESTA LINHA
+    descricao = Column(String, nullable=True)
 
-    # Relacionamento para o FastAPI conseguir buscar os produtos da categoria
-    produtos = relationship("Produto", back_populates="categoria", cascade="all, delete-orphan")
+    produtos = relationship("Produto", back_populates="categoria")
